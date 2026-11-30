@@ -59,6 +59,20 @@ void detectDistance() {
   delay(1000);
 }
 
+void openClaw() {
+  // Opens the claw by moving the servo 90 degrees
+  svm.write(90);
+}
+
+void closeClaw() {
+  // Closes the claw by moving the servo to 0 degrees
+  svm.write(0);
+}
+
+void rotateClaw() {
+  // Rotates the claw by moving the servo 90 degrees
+  svm.write(90);
+}
 /*******************************************************************************
  * Testing functions
  *******************************************************************************/
