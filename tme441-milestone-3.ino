@@ -24,7 +24,7 @@ volatile bool swPressed = false;  // Flag to indicate if the limit switch is pre
 
 // Initialize stepper motor with 2048 steps per revolution
 // Replace In1, In2, In3, In4 with the pin numbers connected to the stepper motor driver
-Stepper stm(2048, 30, 31, 32, 33);
+Stepper stm(2048, 30, 32, 31, 33);
 
 // Initialize servo motor
 Servo svm;
@@ -41,23 +41,23 @@ int main() {
   corresponding to 0 and 180 degrees. If your servo motor does not turn far
   enough, try adjusting these values.
    */
-  svm.attach(2, 500, 2500);
+  svm.attach(3, 500, 2500);
 
   // Testing functions. Uncomment the one you want to test.
   testStepperMotor();
-  //testServoMotor();
+  testServoMotor();
   //testRangeSensor();
 
 }
 
-void detectDistance() {
+//void detectDistance() {
   //Estimates the target distance from the robot in cm
-  long estimatedRange = rangeToTarget();
+//  long estimatedRange = rangeToTarget();
   // converts the estimated distance to encoder ticks and sets target distance
-  targetDistance = abs(estimatedRange * ticks_per_cm);
+//  targetDistance = abs(estimatedRange * ticks_per_cm);
   //wait for 1 second
-  delay(1000);
-}
+//  delay(1000);
+//}
 
 /*******************************************************************************
  * Testing functions
@@ -67,9 +67,9 @@ void detectDistance() {
 void testStepperMotor() {
   stm.setSpeed(10);  // Set speed to 10 RPM
   while (true) {
-    stm.step(2048);  // Rotate 1 revolution clockwise
+    stm.step(57);  // Rotate 1 revolution clockwise
     delay(1000);     // Wait for 1 second
-    stm.step(-2048); // Rotate 1 revolution counterclockwise
+    stm.step(-57); // Rotate 1 revolution counterclockwise
     delay(1000);     // Wait for 1 second
   }
 }
@@ -77,9 +77,9 @@ void testStepperMotor() {
 // Test the servo motor by moving it between 0 and 180 degrees
 void testServoMotor() {
   while (true) {
-    svm.write(0);    // Move servo to 0 degrees
-    delay(1000);     // Wait for servo to finish moving
-    svm.write(180);  // Move servo to 180 degrees
+    svm.write(115);    // Move servo to 0 degrees
+    delay(3000);     // Wait for servo to finish moving
+    svm.write(90);  // Move servo to 180 degrees
     delay(1000);
   }
 }
