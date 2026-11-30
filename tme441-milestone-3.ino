@@ -19,6 +19,14 @@ HUSKYLENS cam;
 // Global variable for target distance in encoder ticks.
 volatile long targetDistance = 0;
 
+// Global variable for arm length in centimeters.
+long armLength = 20;
+
+// global variables for driving forward and turning
+int drive_speed = 1500;    // straight driving speed [ticks/sec]
+int turn_speed = 400;      // turning speed [ticks/sec]
+
+
 // Global variables for the stepper motor homing function (see below)
 volatile bool swPressed = false;  // Flag to indicate if the limit switch is pressed
 
@@ -58,6 +66,32 @@ int main() {
   //wait for 1 second
 //  delay(1000);
 //}
+
+void driveToBlock() {
+  // determines the distance for robot to drive 
+  long blockDistance = targetDistance - abs(armLength * ticks_per_cm);
+
+  // Forward if distance is positive, backward if negative
+  int speed = (blockDistance > 0) ? drive_speed : -drive_speed;
+
+  long start_l = enc_l.read();   // encoder counts at the start
+  long start_r = enc_r.read();
+  long traveled = 0;             // average ticks traveled so far
+
+  resetPID();
+
+  while (traveled < blockDistance) {
+    updatePID(speed, speed, false);
+
+    long moved_l = enc_l.read() - start_l;
+    long moved_r = enc_r.read() - start_r;
+    traveled = (abs(moved_l) + abs(moved_r)) / 2;  // average of both wheels
+  }
+
+  motorHalt(LMOTOR);
+  motorHalt(RMOTOR);
+  delay(500); 
+}
 
 void openClaw() {
   // Opens the claw by moving the servo 90 degrees
