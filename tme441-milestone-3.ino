@@ -18,7 +18,10 @@
 
 HUSKYLENS cam;
 
+
+volatile long targetDistance = 0;
 // Global variables for the stepper motor homing function (see below)
+
 volatile bool swPressed = false;  // Flag to indicate if the limit switch is pressed
 
 // Initialize stepper motor with 2048 steps per revolution
@@ -27,14 +30,14 @@ Stepper stm(2048, 30, 32, 31, 33);
 
 // Initialize servo motor
 
-Servo svm1;  
-Servo svm2;  
+Servo svm1;
+Servo svm2;
 
 
 
 int main() {
   init();
-
+  int tolerance = 15;
   // Initialize communication interfaces
   Serial.begin(115200);  // USB serial for debugging
 
@@ -57,28 +60,46 @@ int main() {
   svm1.attach(3, 500, 2500);
   svm2.attach(2, 500, 2500);
 
+  
 
+  // Move servos to default starting position
+  delay(1000);
+  
+  svm1.write(80);
 
-  initMotors();
-  openClaw();
   delay(1000);
 
+  svm2.write(180);
  
-  int distance = getBlockDistance();
-  if (distance > 25) {
-    driveDistance(distance - 20);  
-    distance = getBlockDistance();
-  }
-  driveDistance(distance - 5);  
+
+  delay(1000);
+
+ // initMotors();
+ // openClaw();
+ // delay(1000);
+liftUp();
+  testRangeSensor();
+  int range = testRangeSensor;
+
+ 
+
+  liftDown();
+  delay(1000);
+  
+  
+ 
+  driveDistance(range+5);  
+  delay(5000);
+
+
 
   closeClaw();
   delay(1000);
 
   liftUp();
   delay(1000);
-
-  driveDistance(-15);
-  driveDistance(15);
+ 
+ 
 
   rotateDown();
   delay(1000);
@@ -88,6 +109,15 @@ int main() {
 
   openClaw();
   delay(1000);
+
+  driveDistance(-15);
+
+  closeClaw();
+  delay(1000);
+
+  liftDownReset();
+  delay(1000);
+
 
 
 ;
@@ -99,50 +129,66 @@ int main() {
 
 
 
-int getBlockDistance() {
-  int distance = rangeToTarget();
-  while (distance == 0 || distance > 70) {
-    delay(100);
-    distance = rangeToTarget();
+
+void testRangeSensor() {
+  while (true) {
+    int range = rangeToTarget();
+    Serial.print("Range to target: ");
+    Serial.print(range);
+    Serial.println(" cm");
+    delay(1000);
+    return range;
   }
-  return distance;
+ 
 }
 
 void closeClaw() {
   // Closes the claw by moving the servo to 0 degrees
-  svm1.write(115);    // Move servo to 0 degrees
+  svm2.write(90);    // Move servo to 0 degrees
   delay(3000);     // Wait for servo to finish moving
-  svm1.write(90);  // Move servo to 180 degrees
-  delay(1000);
+  
+
 }
 
 
 void liftUp() {
   // Rotates the claw by moving the servo 90 degrees
   stm.setSpeed(10);  // Set speed to 10 RPM
-      stm.step(57);  // Rotate 1 revolution clockwise
+      stm.step(500);  // Rotate 1 revolution clockwise
       delay(1000);     // Wait for 1 second
 
 }
 
 void rotateDown() {
   // Rotates the claw by moving the servo 90 degrees
-  svm2.write(180);
+  svm1.write(0);
+  delay(1000);
 }
 
 
 void liftDown() {
   // Rotates the claw by moving the servo 90 degrees
   stm.setSpeed(10);  // Set speed to 10 RPM
-      stm.step(-57);  // Rotate 1 revolution clockwise
+      stm.step(-275);  // Rotate 1 revolution clockwise
       delay(1000);     // Wait for 1 second
 
 }
 
 void openClaw() {
   // Opens the claw by moving the servo 90 degrees
-  svm1.write(180);
+  svm2.write(180);
 }
+
+
+
+void liftDownReset() {
+  // Rotates the claw by moving the servo 90 degrees
+  stm.setSpeed(10);  // Set speed to 10 RPM
+      stm.step(-500);  // Rotate 1 revolution clockwise
+      delay(1000);     // Wait for 1 second
+
+}
+
 
 
 /*******************************************************************************
