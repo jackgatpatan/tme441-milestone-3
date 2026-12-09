@@ -80,17 +80,9 @@ int main() {
   liftUp();
 
 
-  int testRangeSensor() {
-  int range = rangeToTarget();
-  while (range == 0 || range > 70) {   // Retry bad readings
-    delay(100);
-    range = rangeToTarget();
-  }
-  Serial.print("Range to target: ");
-  Serial.print(range);
-  Serial.println(" cm");
-  return range;
-}
+
+
+
   int range = testRangeSensor();
 
  
@@ -101,7 +93,7 @@ int main() {
   
  
   driveDistance(range-11);
-  delay(5000);
+  delay(1000);
 
 
 
@@ -142,16 +134,16 @@ int main() {
 
 
 
-void testRangeSensor() {
-  while (true) {
-    int range = rangeToTarget();
-    Serial.print("Range to target: ");
-    Serial.print(range);
-    Serial.println(" cm");
-    delay(1000);
-    return range;
+ int testRangeSensor() {
+  int range = rangeToTarget();
+  while (range == 0 || range > 70) {   // Retry bad readings
+    delay(100);
+    range = rangeToTarget();
   }
- 
+  Serial.print("Range to target: ");
+  Serial.print(range);
+  Serial.println(" cm");
+  return range;
 }
 
 void closeClaw() {
