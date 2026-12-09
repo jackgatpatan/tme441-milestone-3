@@ -100,7 +100,7 @@ int main() {
   
   
  
-  driveDistance(range+5);  
+  driveDistance(range-11);
   delay(5000);
 
 
