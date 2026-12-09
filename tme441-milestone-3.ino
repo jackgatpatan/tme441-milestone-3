@@ -77,9 +77,21 @@ int main() {
  // initMotors();
  // openClaw();
  // delay(1000);
-liftUp();
-  testRangeSensor();
-  int range = testRangeSensor;
+  liftUp();
+
+
+  int testRangeSensor() {
+  int range = rangeToTarget();
+  while (range == 0 || range > 70) {   // Retry bad readings
+    delay(100);
+    range = rangeToTarget();
+  }
+  Serial.print("Range to target: ");
+  Serial.print(range);
+  Serial.println(" cm");
+  return range;
+}
+  int range = testRangeSensor();
 
  
 
